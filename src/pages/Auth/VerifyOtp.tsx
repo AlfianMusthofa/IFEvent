@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useVerificationOtp } from "./hook/useVerificationOtp";
 
 const VerifyOtp = () => {
-  const [otp, setOtp] = useState(["", "", "", "", ""]);
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [countdown, setCountdown] = useState(59);
   const { state } = useLocation();
 
