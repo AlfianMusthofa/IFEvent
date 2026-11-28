@@ -34,18 +34,23 @@ export const useLogin = (form: LoginForm) => {
         throw new Error(data.message || "Login Failed");
       }
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          id: data.user.id,
-          name: data.user.name,
-          email: data.user.email,
-          image: data.user.image,
-        }),
-      );
+      const user = JSON.stringify({
+        id: data.user.id,
+        name: data.user.name,
+        email: data.user.email,
+        image: data.user.image,
+        role: data.user.role,
+      });
 
-      localStorage.setItem("accessToken", data.accessToken);
-      localStorage.setItem("refreshToken", data.refreshToken);
+      if (data.user.role === "admin") {
+        sessionStorage.setItem("user", user);
+        sessionStorage.setItem("accessToken", data.accessToken);
+        sessionStorage.setItem("refreshToken", data.refreshToken);
+      } else {
+        localStorage.setItem("user", user);
+        localStorage.setItem("accessToken", data.accessToken);
+        localStorage.setItem("refreshToken", data.refreshToken);
+      }
 
       toast.success("Login success", {
         position: "top-right",
@@ -53,7 +58,11 @@ export const useLogin = (form: LoginForm) => {
         transition: Bounce,
       });
 
-      navigate("/");
+      if (data.user.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/");
+      }
     } catch (error) {
       console.error("Network failed:", error);
       toast.warning("Invalid email or password!", {

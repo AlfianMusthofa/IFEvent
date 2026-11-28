@@ -8,6 +8,7 @@ import About from "./pages/About/About";
 import Partners from "./pages/Partners/Partners";
 import UserDashboard from "./pages/UserDashboard/UserDashboard";
 import ProtectedRoute from "./components/PrivateRoute";
+import AdminRoute from "./components/AdminRoute";
 import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/Admin/dashboard/Dashboard";
 import Users from "./pages/Admin/users/Users";
@@ -53,17 +54,18 @@ const App = () => {
           <Route path="events" element={<EventsOrg />} />
         </Route>
 
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="users" element={<Users />} />
-          <Route path="events" element={<Events />} />
-          <Route path="categories" element={<Categories />} />
-          <Route path="mentors" element={<Mentors />} />
-          <Route path="article" element={<ArticleAdmin />} />
-          <Route path="comments" element={<CommentsDash />} />
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="users" element={<Users />} />
+            <Route path="events" element={<Events />} />
+            <Route path="categories" element={<Categories />} />
+            <Route path="mentors" element={<Mentors />} />
+            <Route path="article" element={<ArticleAdmin />} />
+            <Route path="comments" element={<CommentsDash />} />
+            <Route path="event-form" element={<CreateEvent />} />
+          </Route>
         </Route>
-
-        <Route path="/admin/event-form" element={<CreateEvent />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
       </Routes>
     </BrowserRouter>

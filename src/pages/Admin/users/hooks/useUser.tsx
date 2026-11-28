@@ -8,6 +8,15 @@ interface Pops {
   image: string;
 }
 
+interface UsersResponse {
+  data: Pops[];
+  meta: {
+    total: number;
+    page: number;
+    totalPages: number;
+  };
+}
+
 const ApiUrl = import.meta.env.VITE_API_URL;
 
 export const useUser = () => {
@@ -15,7 +24,7 @@ export const useUser = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalUsers, setTotalUsers] = useState(null);
+  const [totalUsers, setTotalUsers] = useState(0);
 
   const fetchUsers = async (pageNumber = 1, searchValue = search) => {
     const params = new URLSearchParams({
@@ -27,12 +36,30 @@ export const useUser = () => {
       params.append("search", searchValue);
     }
 
-    const res = await fetch(`${ApiUrl}/users?${params.toString()}`);
-    const data = await res.json();
-    setTotalUsers(data.meta.total);
-    setUsers(data.data);
-    setPage(data.meta.page);
-    setTotalPages(data.meta.totalPages);
+    try {
+      const accessToken = sessionStorage.getItem("accessToken");
+      const res = await fetch(`${ApiUrl}/users?${params.toString()}`, {
+        headers: accessToken
+          ? { Authorization: `Bearer ${accessToken}` }
+          : undefined,
+      });
+      const data: Partial<UsersResponse> & { message?: string } = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message ?? `Request failed (${res.status})`);
+      }
+
+      if (!data.meta || !Array.isArray(data.data)) {
+        throw new Error("Unexpected /users response: expected data and meta fields");
+      }
+
+      setTotalUsers(data.meta.total ?? 0);
+      setUsers(data.data);
+      setPage(data.meta.page ?? pageNumber);
+      setTotalPages(data.meta.totalPages ?? 1);
+    } catch (error) {
+      console.error("Failed to fetch users:", error);
+    }
   };
 
   useEffect(() => {

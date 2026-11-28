@@ -225,23 +225,27 @@ const CreateEvent = ({ onClose }: any) => {
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm sm:p-5">
         {/* Overlay */}
-        <div className="absolute inset-0 bg-black/40" />
-        <div className="relative bg-white rounded-lg shadow-lg w-[600px] h-[500px] flex flex-col">
-          <div className="flex items-center justify-between p-4 border-b flex-shrink-0">
-            <h2 className="text-[19px] font-medium">Create Event</h2>
-            <button onClick={onClose}>
-              <X />
+        <button aria-label="Close create event form" onClick={onClose} className="absolute inset-0 cursor-default" />
+        <div className="relative flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-black/10 bg-white shadow-2xl">
+          <div className="flex flex-shrink-0 items-center justify-between border-b border-black/10 bg-yellow-light px-5 py-4 sm:px-7 sm:py-5">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-black/50">Event management</p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">Create a new event</h2>
+              <p className="mt-1 text-xs text-black/55 sm:text-sm">Add the details and publish your event.</p>
+            </div>
+            <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/70 transition hover:bg-black hover:text-white">
+              <X size={19} />
             </button>
           </div>
 
-          <div className="p-4 overflow-y-auto flex-1">
+          <div className="flex-1 overflow-y-auto bg-[#fafaf8] p-4 sm:p-7">
             <div className="mb-4 flex items-center gap-3">
-              <div className="bg-[#ffdbcb] px-[8px] py-[5px] rounded-[5px]">
-                <Info width={20} color="red" />
+              <div className="rounded-xl bg-yellow-primer/35 p-2">
+                <Info width={20} className="text-black" />
               </div>
-              <h2 className="font-medium tracking-wide">General Information</h2>
+              <h2 className="font-semibold tracking-wide">General information</h2>
             </div>
             {/* Event Name */}
             <div>
@@ -303,10 +307,10 @@ const CreateEvent = ({ onClose }: any) => {
             <div className="border h-[1px] my-8"></div>
 
             <div className="mb-4 flex items-center gap-3">
-              <div className="bg-[#e0e0ff] px-[8px] py-[5px] rounded-[5px]">
-                <Clock5 width={20} color="#343d96" />
+              <div className="rounded-xl bg-yellow-primer/35 p-2">
+                <Clock5 width={20} className="text-black" />
               </div>
-              <h2 className="font-medium tracking-wide">Time & Location</h2>
+              <h2 className="font-semibold tracking-wide">Time &amp; location</h2>
             </div>
 
             {/* DateTime StartAt */}
@@ -357,7 +361,7 @@ const CreateEvent = ({ onClose }: any) => {
                     className={`bg-[#f3f4f5] flex justify-center items-start gap-3 p-4 border rounded-[5px] cursor-pointer w-full transition shadow-sm
                               ${
                                 locationType === "offline"
-                                  ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200"
+                                  ? "border-yellow-secondary bg-yellow-light ring-2 ring-yellow-primer/40"
                                   : "border-gray-300 hover:border-gray-400"
                               }
                            `}
@@ -384,7 +388,7 @@ const CreateEvent = ({ onClose }: any) => {
                     className={`bg-[#f3f4f5] flex justify-center items-start gap-3 p-4 border rounded-[5px] cursor-pointer w-full transition shadow-sm
                                  ${
                                    locationType === "online"
-                                     ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200"
+                                   ? "border-yellow-secondary bg-yellow-light ring-2 ring-yellow-primer/40"
                                      : "border-gray-300 hover:border-gray-400"
                                  }
                               `}
@@ -438,10 +442,10 @@ const CreateEvent = ({ onClose }: any) => {
             <div className="border h-[1px] my-8"></div>
 
             <div className="mb-4 flex items-center gap-3">
-              <div className="bg-[#ffdbcb] px-[8px] py-[5px] rounded-[5px]">
-                <Info width={20} color="red" />
+              <div className="rounded-xl bg-yellow-primer/35 p-2">
+                <Info width={20} className="text-black" />
               </div>
-              <h2 className="font-medium tracking-wide">Logistic</h2>
+              <h2 className="font-semibold tracking-wide">Event logistics</h2>
             </div>
 
             <div className="">
@@ -461,7 +465,7 @@ const CreateEvent = ({ onClose }: any) => {
                   className={`bg-[#f3f4f5] flex items-center gap-3 p-4 border rounded-[5px] cursor-pointer w-full transition shadow-sm
                               ${
                                 priceType === "free"
-                                  ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200"
+                                  ? "border-yellow-secondary bg-yellow-light ring-2 ring-yellow-primer/40"
                                   : "border-gray-300 hover:border-gray-400"
                               }
                            `}
@@ -488,7 +492,7 @@ const CreateEvent = ({ onClose }: any) => {
                   className={`bg-[#f3f4f5] flex items-center gap-3 p-4 border rounded-[5px] cursor-pointer w-full transition shadow-sm
                               ${
                                 priceType === "paid"
-                                  ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200"
+                                  ? "border-yellow-secondary bg-yellow-light ring-2 ring-yellow-primer/40"
                                   : "border-gray-300 hover:border-gray-400"
                               }
                            `}
@@ -520,7 +524,6 @@ const CreateEvent = ({ onClose }: any) => {
                       onChange={handleChangePrice}
                     />
                   </div>
-                  <h1>ya</h1>
                 </div>
               )}
             </div>
@@ -528,19 +531,17 @@ const CreateEvent = ({ onClose }: any) => {
             <div className="border h-[1px] my-8"></div>
 
             <div className="mb-4 flex items-center gap-3">
-              <div className="bg-[#e0e0ff] px-[8px] py-[5px] rounded-[5px]">
-                <FileImage width={20} color="#343d96" />
+              <div className="rounded-xl bg-yellow-primer/35 p-2">
+                <FileImage width={20} className="text-black" />
               </div>
-              <h2 className="font-medium tracking-wide">Event Banner</h2>
+              <h2 className="font-semibold tracking-wide">Event banner</h2>
             </div>
 
             {/* Event Image */}
             <div className="mt-3">
               <label
                 htmlFor="image-upload"
-                className="cursor-pointer h-[150px] w-[275px] mt-2 
-             rounded-md border border-dashed border-black 
-             flex justify-center items-center overflow-hidden"
+                className="mt-2 flex h-40 w-full max-w-lg cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-black/20 bg-white transition hover:border-yellow-secondary hover:bg-yellow-light/50 sm:h-52"
               >
                 <input
                   id="image-upload"
@@ -569,18 +570,18 @@ const CreateEvent = ({ onClose }: any) => {
                 )}
               </label>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="sticky bottom-0 -mx-4 mt-6 flex flex-col-reverse gap-3 border-t border-black/10 bg-[#fafaf8]/95 px-4 py-4 backdrop-blur sm:-mx-7 sm:flex-row sm:justify-end sm:px-7">
               <button
-                onClick={handleSave}
-                className="text-[14px] text-white mt-3 w-full bg-[#ec5b13] text-center py-2 rounded-[5px]"
+                onClick={() => handleSave()}
+                className="w-full rounded-xl bg-yellow-primer px-5 py-3 text-sm font-semibold text-black transition hover:bg-yellow-secondary sm:w-auto"
               >
                 Publish Event
               </button>
               <button
-                onClick={() => handleSave(5)}
-                className="text-[14px] text-white mt-3 w-full bg-green-500 text-center py-2 rounded-[5px]"
+                onClick={() => handleSave()}
+                className="w-full rounded-xl border border-black/15 bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-black hover:text-white sm:w-auto"
               >
-                Save to Drafts
+                Save to drafts
               </button>
             </div>
           </div>
