@@ -3,7 +3,7 @@ import { useEventDetail } from "../../hooks/useEventDetail";
 
 const RegisterBtn = () => {
   const { slug } = useParams();
-  const { handleJoin, joined, event } = useEventDetail(slug ?? "");
+  const { handleJoin, joined, joining, event } = useEventDetail(slug ?? "");
 
   const formatRupiah = (number: number) => {
     return new Intl.NumberFormat("id-ID").format(number);
@@ -20,8 +20,9 @@ const RegisterBtn = () => {
       )}
 
       <button
+        type="button"
         onClick={handleJoin}
-        disabled={joined}
+        disabled={joined || joining || !event}
         className={`px-7 py-2 rounded-[6px] transition
                   ${
                     joined
@@ -31,7 +32,13 @@ const RegisterBtn = () => {
                `}
       >
         <h2 className="text-[15px] font-medium">
-          {joined ? "Registered" : "Register Now"}
+          {joined
+            ? "Registered"
+            : joining
+              ? "Redirecting..."
+              : event?.priceType === "paid"
+                ? "Pay & Register"
+                : "Register Now"}
         </h2>
       </button>
     </div>

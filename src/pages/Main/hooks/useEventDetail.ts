@@ -31,14 +31,15 @@ interface EventProps {
 export const useEventDetail = (slug: string) => {
   const [event, setEvent] = useState<EventProps>();
   const [joined, setJoined] = useState(false);
-  const accessToken = localStorage.getItem("accessToken");
+  const [joining, setJoining] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!slug) return;
+    const accessToken = localStorage.getItem("accessToken");
     const fetchEvent = async () => {
       const res = await fetch(`${API_URL}/events/slug/${slug}`);
-      const data = await res.json();
+      const data = (await res.json()) as EventProps;
       setEvent(data);
 
       if (accessToken) {
@@ -49,10 +50,11 @@ export const useEventDetail = (slug: string) => {
         });
 
         if (historyRes.ok) {
-          const history = await historyRes.json();
-          const alreadyJoined = history.data?.some(
-            (e: any) => e.id === data.id,
-          );
+          const history = (await historyRes.json()) as {
+            data?: Array<{ id: number }>;
+          };
+          const alreadyJoined =
+            history.data?.some((item) => item.id === data.id) ?? false;
 
           setJoined(alreadyJoined);
         }
@@ -63,17 +65,58 @@ export const useEventDetail = (slug: string) => {
   }, [slug]);
 
   const handleJoin = async () => {
+    if (!event || joining) return;
+
+    const accessToken = localStorage.getItem("accessToken");
+    if (!accessToken) {
+      navigate("/login");
+      return;
+    }
+
+    setJoining(true);
     try {
-      const res = await fetch(`${API_URL}/events/${event?.id}/join`, {
+      if (event.priceType === "paid") {
+        const response = await fetch(`${API_URL}/payments`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ eventId: event.id }),
+        });
+        const result = await response.json();
+
+        if (response.status === 401) {
+          navigate("/login");
+          return;
+        }
+        if (!response.ok) {
+          throw new Error(result.message || "Could not start payment");
+        }
+
+        const paymentUrl = result.data?.paymentUrl;
+        if (typeof paymentUrl !== "string" || !paymentUrl) {
+          throw new Error("Payment link was not returned by the server");
+        }
+
+        window.location.assign(paymentUrl);
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/events/${event.id}/join`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
       });
+      const result = await response.json();
 
-      if (!res.ok) {
+      if (response.status === 401) {
         navigate("/login");
         return;
+      }
+      if (!response.ok) {
+        throw new Error(result.message || "Could not register for this event");
       }
 
       setJoined(true);
@@ -84,18 +127,23 @@ export const useEventDetail = (slug: string) => {
         transition: Bounce,
       });
     } catch (err) {
-      toast.warning("Registered Failed", {
-        position: "top-right",
-        autoClose: 2000,
-        transition: Bounce,
-      });
-      console.error(err);
+      toast.warning(
+        err instanceof Error ? err.message : "Could not continue registration",
+        {
+          position: "top-right",
+          autoClose: 2000,
+          transition: Bounce,
+        },
+      );
+    } finally {
+      setJoining(false);
     }
   };
 
   return {
     handleJoin,
     joined,
+    joining,
     event,
   };
 };

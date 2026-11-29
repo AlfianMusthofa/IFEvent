@@ -27,6 +27,8 @@ import AboutOrg from "./pages/Organizer/components/About";
 import EventsOrg from "./pages/Organizer/components/Events";
 import OrganizerSignUp from "./pages/Auth/OrganizerSignUp";
 import EventDetailNew from "./pages/Main/EventDetail/EventDetailNew";
+import PaymentSuccess from "./pages/Payment/PaymentSuccess";
+import PaymentFailed from "./pages/Payment/PaymentFailed";
 
 const App = () => {
   return (
@@ -35,6 +37,8 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/events/:slug" element={<EventDetailNew />} />
         <Route path="/events" element={<ClassList />} />
+        <Route path="/payment/success" element={<PaymentSuccess />} />
+        <Route path="/payment/failed" element={<PaymentFailed />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/register-organizer" element={<OrganizerSignUp />} />
