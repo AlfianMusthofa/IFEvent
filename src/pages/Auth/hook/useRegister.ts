@@ -2,6 +2,7 @@ import { API_URL } from "../../../service/api";
 import { useNavigate } from "react-router-dom";
 import { Bounce, toast } from "react-toastify";
 import { useState } from "react";
+import { apiFetch } from "../../../service/apiFetch";
 
 interface RegisterForm {
   name: string;
@@ -17,7 +18,7 @@ export const useRegister = (form: RegisterForm) => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/auth/send-otp`, {
+      const response = await apiFetch(`${API_URL}/auth/send-otp`, {
         method: "POST",
         body: JSON.stringify({
           name: form.name,

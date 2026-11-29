@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiFetch } from "../../../service/apiFetch";
 
 const ApiUrl = import.meta.env.VITE_API_URL;
 
@@ -17,7 +18,7 @@ export const usePostReview = (eventId: number) => {
       formData.append("image", form.image);
     }
 
-    const res = await fetch(`${ApiUrl}/reviews/${eventId}`, {
+    const res = await apiFetch(`${ApiUrl}/reviews/${eventId}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
@@ -40,7 +41,7 @@ export const useCheckMyReview = (events: any) => {
   const [totalReviews, setTotalReviews] = useState(null);
 
   const checkMyReview = async (eventId: number) => {
-    const res = await fetch(`${ApiUrl}/events/${eventId}/my-review`, {
+    const res = await apiFetch(`${ApiUrl}/events/${eventId}/my-review`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
       },
@@ -66,7 +67,7 @@ export const useCheckMyReview = (events: any) => {
 
   useEffect(() => {
     const getTotalReview = async () => {
-      const res = await fetch(`${ApiUrl}/reviews/total`, {
+      const res = await apiFetch(`${ApiUrl}/reviews/total`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`,

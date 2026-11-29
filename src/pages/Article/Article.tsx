@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useArticle } from "./hooks/useArticle";
 import Footer from "../../components/Footer";
 import Pagination from "../../components/Pagination";
+import { apiFetch } from "../../service/apiFetch";
 
 const ApiUrl = import.meta.env.VITE_API_URL;
 
@@ -19,7 +20,7 @@ const Article = () => {
   const { articles, page, totalPages, getArticles } = useArticle(6);
 
   const getCategories = async () => {
-    const res = await fetch(`${ApiUrl}/category`);
+    const res = await apiFetch(`${ApiUrl}/category`);
     const data = await res.json();
     setCategories(data.data);
   };

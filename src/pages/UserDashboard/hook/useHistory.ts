@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiFetch } from "../../../service/apiFetch";
 
 interface EventsProps {
   id: number;
@@ -31,11 +32,14 @@ export const useHistory = () => {
       param.append("search", searchValue);
     }
 
-    const res = await fetch(`${ApiUrl}/users/me/history?${param.toString()}`, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+    const res = await apiFetch(
+      `${ApiUrl}/users/me/history?${param.toString()}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+        },
       },
-    });
+    );
     const data = await res.json();
 
     setEvents(data.data);

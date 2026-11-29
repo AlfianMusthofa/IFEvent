@@ -1,9 +1,11 @@
+import { apiFetch } from "../../../service/apiFetch";
+
 const ApiUrl = import.meta.env.VITE_API_URL;
 
 export const useCertificate = () => {
   const handleCertificateDownload = async (eventId: number) => {
     try {
-      const res = await fetch(`${ApiUrl}/certificate/${eventId}/download`, {
+      const res = await apiFetch(`${ApiUrl}/certificate/${eventId}/download`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         },

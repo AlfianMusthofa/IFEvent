@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../../service/api";
 import { Bounce, toast } from "react-toastify";
+import { apiFetch } from "../../../service/apiFetch";
 
 interface VerificationProps {
   name: string;
@@ -20,7 +21,7 @@ export const useVerificationOtp = ({
   const handleVerify = async (otp: string) => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_URL}/auth/verify-otp`, {
+      const response = await apiFetch(`${API_URL}/auth/verify-otp`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

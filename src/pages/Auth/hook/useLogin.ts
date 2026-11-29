@@ -2,6 +2,7 @@ import { API_URL } from "../../../service/api";
 import { useNavigate } from "react-router-dom";
 import { Bounce, toast } from "react-toastify";
 import { useState } from "react";
+import { apiFetch } from "../../../service/apiFetch";
 
 interface LoginForm {
   email: string;
@@ -20,7 +21,7 @@ export const useLogin = (form: LoginForm) => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
+      const response = await apiFetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-type": "application/json",

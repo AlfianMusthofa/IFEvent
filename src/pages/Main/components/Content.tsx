@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Card from "../../../components/Home/Card";
-
-const ApiUrl = import.meta.env.VITE_API_URL;
+import { apiFetch } from "../../../service/apiFetch";
 
 interface EventsProps {
   title: string;
@@ -16,7 +15,7 @@ const Content = () => {
   const [events, setEvents] = useState<EventsProps[]>([]);
 
   useEffect(() => {
-    fetch(`${ApiUrl}/events?limit=6&status=active`)
+    apiFetch("/events?limit=6&status=active")
       .then((res) => res.json())
       .then((result) => {
         setEvents(result.data);

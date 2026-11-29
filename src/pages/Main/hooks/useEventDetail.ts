@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { API_URL } from "../../../service/api";
 import { Bounce, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import { apiFetch } from "../../../service/apiFetch";
 
 interface EventProps {
   id: number;
@@ -38,12 +39,12 @@ export const useEventDetail = (slug: string) => {
     if (!slug) return;
     const accessToken = localStorage.getItem("accessToken");
     const fetchEvent = async () => {
-      const res = await fetch(`${API_URL}/events/slug/${slug}`);
+      const res = await apiFetch(`/events/slug/${encodeURIComponent(slug)}`);
       const data = (await res.json()) as EventProps;
       setEvent(data);
 
       if (accessToken) {
-        const historyRes = await fetch(`${API_URL}/users/me/history`, {
+        const historyRes = await apiFetch(`${API_URL}/users/me/history`, {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -76,7 +77,7 @@ export const useEventDetail = (slug: string) => {
     setJoining(true);
     try {
       if (event.priceType === "paid") {
-        const response = await fetch(`${API_URL}/payments`, {
+        const response = await apiFetch(`${API_URL}/payments`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${accessToken}`,
@@ -103,7 +104,7 @@ export const useEventDetail = (slug: string) => {
         return;
       }
 
-      const response = await fetch(`${API_URL}/events/${event.id}/join`, {
+      const response = await apiFetch(`${API_URL}/events/${event.id}/join`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`,

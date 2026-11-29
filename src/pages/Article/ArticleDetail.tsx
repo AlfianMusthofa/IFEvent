@@ -10,6 +10,7 @@ import { useComment } from "./hooks/useComment";
 import Pagination from "../../components/Pagination";
 import { useLikeFunction } from "./hooks/useLikeFunction";
 import { usePostFunction } from "./hooks/usePostFunction";
+import { apiFetch } from "../../service/apiFetch";
 
 interface Props {
   id: number;
@@ -33,7 +34,7 @@ const ArticleDetail = () => {
     usePostFunction(token, items?.id!);
 
   const getData = async () => {
-    const res = await fetch(`${ApiUrl}/articles/${slug}`, {
+    const res = await apiFetch(`${ApiUrl}/articles/${slug}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
