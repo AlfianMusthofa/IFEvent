@@ -1,9 +1,6 @@
 import { API_URL } from "./api";
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL?.trim() || API_URL).replace(
-  /\/+$/,
-  "",
-);
+const API_BASE_URL = (import.meta.env.VITE_API_URL?.trim() || API_URL).replace(/\/+$/, "");
 
 /**
  * Fetch from the configured API base URL.
@@ -14,8 +11,22 @@ export async function apiFetch(
   path: string | URL,
   init: RequestInit = {},
 ): Promise<Response> {
-  const baseUrl = new URL(`${API_BASE_URL}/`);
-  const requestUrl = path instanceof URL ? path : new URL(path, baseUrl);
+  const baseUrl = new URL(`${API_BASE_URL}/`, window.location.origin);
+  let requestUrl: URL;
+
+  if (path instanceof URL) {
+    requestUrl = path;
+  } else if (/^[a-z][a-z\d+.-]*:\/\//i.test(path)) {
+    requestUrl = new URL(path);
+  } else {
+    const normalizedPath = path.replace(/^\/+/, "");
+    const apiPath = baseUrl.pathname.replace(/\/$/, "");
+    const alreadyIncludesBasePath = apiPath && `/${normalizedPath}`.startsWith(`${apiPath}/`);
+
+    requestUrl = alreadyIncludesBasePath
+      ? new URL(`/${normalizedPath}`, window.location.origin)
+      : new URL(normalizedPath, baseUrl);
+  }
   const headers = new Headers(init.headers);
 
   if (requestUrl.hostname.includes("ngrok")) {

@@ -1,6 +1,6 @@
 import CapacityBar from "../../components/CapacityBar";
 import { useParams } from "react-router-dom";
-import { useEventDetail } from "../../hooks/useEventDetail";
+import { useEventDetail } from "../hook/useEventDetail";
 
 const Capacity = () => {
   const { slug } = useParams();

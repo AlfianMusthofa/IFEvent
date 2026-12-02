@@ -1,8 +1,10 @@
+import { apiFetch } from "./apiFetch";
+
 const ApiUrl = import.meta.env.VITE_API_URL;
 
 // COUNT EVENT STATUS SERVICE
 export const getEventStatusService = async (status: string) => {
-  const res = await fetch(`${ApiUrl}/status/count/${status}`);
+  const res = await apiFetch(`${ApiUrl}/status/count/${status}`);
   if (!res.ok) {
     throw new Error("Failed to fetch status events");
   }
@@ -25,7 +27,7 @@ export const getEventService = async (
   params.append("limit", String(limit));
   params.append("page", String(page));
 
-  const res = await fetch(`${ApiUrl}/events?${params.toString()}`);
+  const res = await apiFetch(`${ApiUrl}/events?${params.toString()}`);
   if (!res.ok) {
     throw new Error("Failed to fetch events");
   }

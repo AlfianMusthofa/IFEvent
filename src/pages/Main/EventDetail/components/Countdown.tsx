@@ -1,7 +1,7 @@
 import { CalendarCheck2, Clock3 } from "lucide-react";
 import { useParams } from "react-router-dom";
-import { useCountdown } from "../../hooks/useCountdown";
-import { useEventDetail } from "../../hooks/useEventDetail";
+import { useCountdown } from "../hook/useCountdown";
+import { useEventDetail } from "../hook/useEventDetail";
 import CountdownItem from "./CountdownItem";
 
 const Countdown = () => {

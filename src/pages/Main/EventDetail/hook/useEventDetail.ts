@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { API_URL } from "../../../service/api";
+import { API_URL } from "../../../../service/api";
 import { Bounce, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-import { apiFetch } from "../../../service/apiFetch";
+import { apiFetch } from "../../../../service/apiFetch";
 
 interface EventProps {
   id: number;

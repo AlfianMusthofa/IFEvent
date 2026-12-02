@@ -10,27 +10,26 @@ export type QnAItem = {
 const defaultItems: QnAItem[] = [
   {
     id: "certificate",
-    question: "Apakah saya mendapatkan sertifikat?",
+    question: "Do I receive a certificate?",
     answer:
-      "Peserta yang mengikuti event hingga selesai akan mendapatkan e-certificate.",
+      "Participants who complete the event will receive an e-certificate.",
   },
   {
     id: "recording",
-    question: "Apakah tersedia rekaman event?",
+    question: "Is a recording of the event available??",
     answer:
-      "Jika rekaman tersedia, informasi dan tautan akses akan dikirimkan kepada peserta setelah event.",
+      "If a recording is available, information and an access link will be sent to participants after the event.",
   },
   {
     id: "attendance",
-    question: "Bagaimana cara mengikuti event?",
+    question: "How do I participate in the event?",
     answer:
-      "Informasi kehadiran atau tautan untuk mengikuti event akan dikirimkan setelah registrasi berhasil.",
+      "Attendance information or a link to join the event will be sent once registration is successful.",
   },
   {
     id: "refund",
-    question: "Apakah tiket bisa di-refund?",
-    answer:
-      "Kebijakan refund mengikuti ketentuan yang ditetapkan oleh penyelenggara event.",
+    question: "Can the ticket be refunded?",
+    answer: "The refund policy follows the terms set by the event organizer.",
   },
 ];
 

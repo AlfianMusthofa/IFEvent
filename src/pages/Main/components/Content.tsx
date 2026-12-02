@@ -45,7 +45,7 @@ const Content = () => {
         </div>
         <div className="flex justify-center mt-[40px]">
           <a
-            href="/classlist"
+            href="/events"
             className="text-[14px] px-[30px] py-[10px] rounded-full bg-yellow-primer text-black tracking-wide font-medium"
           >
             See All Events

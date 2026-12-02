@@ -4,7 +4,6 @@ import Sponsors from "../../components/Home/Sponsors";
 import Stats from "./components/stats";
 import Content from "./components/Content";
 import Hero from "./components/Hero";
-import ContactSection from "./components/ContactSection";
 import LiveChatButton from "./components/live-chat/LiveChatButton";
 import { useState } from "react";
 import LiveChatDrawer from "./components/live-chat/LiveChatDrawer";
@@ -14,12 +13,10 @@ const Home = () => {
   return (
     <>
       <Navbar />
-      {/* <NavbarTest /> */}
       <Hero />
       <Stats />
       <Content />
       <Sponsors />
-      <ContactSection />
       <Footer />
       <LiveChatDrawer open={isChatOpen} onClose={() => setIsChatOpen(false)} />
       <LiveChatButton onClick={() => setIsChatOpen((prev) => !prev)} />

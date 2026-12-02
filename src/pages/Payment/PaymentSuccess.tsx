@@ -47,7 +47,9 @@ const PaymentSuccess = () => {
 
           if (response.ok && typeof result.data?.qrCode === "string") {
             setQrCode(result.data.qrCode);
-            setMessage("Your payment is confirmed and your registration is complete.");
+            setMessage(
+              "Your payment is confirmed and your registration is complete.",
+            );
             setChecking(false);
             return;
           }
@@ -131,7 +133,7 @@ const PaymentSuccess = () => {
         )}
 
         <Link
-          to="/events"
+          to="/"
           className="mt-6 inline-flex rounded-md bg-black px-5 py-2 text-white hover:opacity-90"
         >
           Browse events

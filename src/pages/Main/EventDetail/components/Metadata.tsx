@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarPlus, MapPin } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { formatEventDate } from "../../../../utils/date";
-import { useEventDetail } from "../../hooks/useEventDetail";
+import { useEventDetail } from "../hook/useEventDetail";
 
 const Metadata = () => {
   const { slug } = useParams();

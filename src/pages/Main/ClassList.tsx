@@ -45,12 +45,10 @@ const ClassList = () => {
       </div>
       <div className="max-w-[1029px] mx-auto py-[35px] flex items-center justify-between gap-[20px]">
         <p className="w-[600px] text-[15px]">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Ea in aperiam
-          aspernatur mollitia quibusdam quod fugiat repudiandae itaque,
-          laboriosam esse tenetur ratione, illum aut, quia molestiae. Aliquam id
-          pariatur facilis. Lorem ipsum dolor sit amet consectetur adipisicing
-          elit. Dignissimos, inventore? Itaque dicta explicabo quasi aut natus
-          expedita repellat sit blanditiis!
+          Discover seminars, workshops, and trainings designed to help you grow.
+          From technology to career development, learn from experienced mentors
+          and practitioners, and take the next step in your journey with
+          ElevateHub.
         </p>
         <div className="flex gap-[15px]">
           <div className="bg-white p-[6px] rounded-full">

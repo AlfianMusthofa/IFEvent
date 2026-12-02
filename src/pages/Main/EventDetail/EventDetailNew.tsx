@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import Navbar from "../../../components/navbar";
 import Footer from "../../../components/Footer";
-import { useEventDetail } from "../hooks/useEventDetail";
+import { useEventDetail } from "./hook/useEventDetail";
 import Metadata from "./components/Metadata";
 import Countdown from "./components/Countdown";
 import AboutMentor from "./components/AboutMentor";

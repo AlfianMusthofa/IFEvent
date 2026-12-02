@@ -61,38 +61,45 @@ const ArticleDetail = () => {
   return (
     <>
       <Navbar />
-      <div className="max-w-[1029px] mx-auto">
-        <div className="mt-8">
-          {/* <p className="text-center">#{items.category.name}</p> */}
-        </div>
+      <div className="max-w-[1029px] mx-auto px-4 sm:px-6">
+        <div className="mt-6 sm:mt-8"></div>
+
         <div>
-          <h1 className="text-center w-[610px] mx-auto text-[35px] leading-10 font-bold tracking-wide">
+          <h1 className="text-center w-full max-w-[610px] mx-auto text-2xl sm:text-3xl md:text-[35px] leading-snug md:leading-10 font-bold tracking-wide break-words">
             {items?.title}
           </h1>
         </div>
-        <div className="text-center my-4 text-[13px] tracking-wide">
+
+        <div className="text-center my-4 text-xs sm:text-[13px] tracking-wide">
           <p className="font-light">
             By Elevate Team | {formatEventDate2(items?.createdAt)}
           </p>
         </div>
+
         <img
           src={items?.image}
           alt={slug}
-          className="h-[550px] w-full object-cover"
+          className="h-[220px] sm:h-[380px] md:h-[550px] w-full object-cover rounded-[5px] sm:rounded-none"
         />
-        <div className="mt-8 w-[750px] mx-auto">
+
+        <div className="mt-6 sm:mt-8 w-full max-w-[750px] mx-auto">
           <div
             dangerouslySetInnerHTML={{ __html: items?.content || "" }}
             className={`
-      text-[17px] tracking-wide font-light leading-7
-      [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1 prose max-w-none
-    `}
+        text-base sm:text-[17px] tracking-wide font-light leading-7
+        break-words
+        [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1
+        [&_img]:max-w-full [&_img]:h-auto
+        [&_pre]:overflow-x-auto [&_table]:block [&_table]:overflow-x-auto
+        prose max-w-none
+      `}
           />
         </div>
-        <div className="w-[750px] mx-auto flex items-center gap-2 mt-4 ">
+
+        <div className="w-full max-w-[750px] mx-auto flex items-center gap-2 mt-4">
           <button
             onClick={() => handleLike(token, items?.id!)}
-            className="flex items-center "
+            className="flex items-center"
           >
             <Heart
               width={19}
@@ -102,38 +109,45 @@ const ArticleDetail = () => {
           </button>
           <span className="text-[14px]">{totalLikes}</span>
         </div>
-        <div className="flex items-center gap-3 my-5 w-[750px] mx-auto">
+
+        <div className="flex items-center gap-3 my-5 w-full max-w-[750px] mx-auto">
           <div className="flex-1 h-px bg-gray-200" />
-          <div className=" px-4 py-1.5 ">
+          <div className="px-2 sm:px-4 py-1.5">
             <img
               src={logo}
-              className="w-[80px] h-[80px] rounded-full object-cover"
+              className="w-[60px] h-[60px] sm:w-[80px] sm:h-[80px] rounded-full object-cover"
             />
           </div>
           <div className="flex-1 h-px bg-gray-200" />
         </div>
-        <div className="flex items-center gap-3 my-5 w-[750px] mx-auto">
+
+        <div className="flex items-center gap-3 my-5 w-full max-w-[750px] mx-auto">
           <div className="flex-1 h-px bg-gray-200" />
-          <div className=" px-4 py-1.5 ">
+          <div className="px-2 sm:px-4 py-1.5">
             <h1 className="font-medium tracking-wide">Comments</h1>
           </div>
           <div className="flex-1 h-px bg-gray-200" />
         </div>
-        {/* Content */}
 
-        <div className="w-[750px] mx-auto flex flex-col gap-3">
+        {/* Content */}
+        <div className="w-full max-w-[750px] mx-auto flex flex-col gap-3">
           {comments.map((item) => (
             <div
-              className="flex gap-5 border p-3 rounded-[5px] bg-white"
+              className="flex gap-3 sm:gap-5 border p-3 rounded-[5px] bg-white"
               key={item.id}
             >
-              <img src={avatar} className="w-[50px] h-[50px] rounded-full" />
-              <div>
-                <h1>{item.User.name}</h1>
+              <img
+                src={avatar}
+                className="w-10 h-10 sm:w-[50px] sm:h-[50px] rounded-full shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <h1 className="text-sm sm:text-base">{item.User.name}</h1>
                 <p className="text-[12px] font-light">
                   {formatEventDate(item.createdAt)}
                 </p>
-                <p className="text-[15px] mt-3">{item.content}</p>
+                <p className="text-sm sm:text-[15px] mt-3 break-words">
+                  {item.content}
+                </p>
                 <div className="mt-2">
                   <button
                     onClick={() =>
@@ -148,14 +162,16 @@ const ArticleDetail = () => {
             </div>
           ))}
         </div>
-        <div className="flex items-center gap-3 my-3 w-[750px] mx-auto">
+
+        <div className="flex items-center gap-3 my-3 w-full max-w-[750px] mx-auto">
           <div className="flex-1 h-px bg-gray-200" />
-          <div className=" px-4 py-1.5 ">
+          <div className="px-2 sm:px-4 py-1.5">
             <h1 className="font-medium tracking-wide">Write A Comment</h1>
           </div>
           <div className="flex-1 h-px bg-gray-200" />
         </div>
-        <div className="w-[750px] mx-auto flex items-center  mb-5 gap-2">
+
+        <div className="w-full max-w-[750px] mx-auto flex items-center mb-5 gap-2">
           <Pagination
             page={page}
             totalPages={totalPages}
@@ -163,29 +179,30 @@ const ArticleDetail = () => {
             onNext={handleNext}
           />
         </div>
-        <div className="w-[750px] mx-auto mb-5">
+
+        <div className="w-full max-w-[750px] mx-auto mb-5">
           {replyTo && (
             <div className="flex items-center gap-2 mb-2 text-[12px] text-gray-500 bg-gray-100 px-3 py-2 rounded-[5px]">
-              <span>
+              <span className="min-w-0 break-words">
                 Membalas komentar <strong>{replyTo.name}</strong>
               </span>
               <button
                 onClick={() => setReplyTo(null)}
-                className="ml-auto text-red-400 font-medium"
+                className="ml-auto shrink-0 text-red-400 font-medium"
               >
-                ✕ Cancell
+                ✕ Cancel
               </button>
             </div>
           )}
           <textarea
-            className="bg-white w-full border resize-none p-3 rounded-[5px] outline-none h-[160px]"
+            className="bg-white w-full border resize-none p-3 rounded-[5px] outline-none h-[120px] sm:h-[160px]"
             placeholder="Enter your comment here..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
           ></textarea>
           <button
             onClick={handlePostComment}
-            className="rounded-[5px] my-3 text-[14px] bg-black text-white px-[15px] py-[8px]"
+            className="w-full sm:w-auto rounded-[5px] my-3 text-[14px] bg-black text-white px-[15px] py-[8px]"
           >
             POST COMMENT
           </button>
