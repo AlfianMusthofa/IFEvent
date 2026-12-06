@@ -1,53 +1,28 @@
 import { CalendarCheck, Search, User2 } from "lucide-react";
-import { API_URL } from "../../../service/api";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { formatEventDate2 } from "../../../utils/date";
 import AvatarDefault from "../../../assets/icons/userAvatar.png";
 import AddMentor from "./AddMentor";
-import UpdateMentor from "./UpdateMentor";
+import { MentorMeta, useMentors } from "./hooks/useMentors";
 
-interface MentorSProps {
-  id: number;
-  name: string;
-  image: string;
-  createdAt: string;
-  total: number;
-}
+type Props = { endpoint: string };
 
-const Mentors = () => {
-  const [mentors, setMentors] = useState<MentorSProps[]>([]);
-  const [total, setTotal] = useState<any>(null);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+const Mentors = ({ endpoint }: Props) => {
   const [modal, setModal] = useState(false);
-  const [modalUpdate, setUpdateModal] = useState(false);
 
-  const fetchMentors = async (pageNumber = 1) => {
-    const params = new URLSearchParams({
-      limit: "5",
-      page: String(pageNumber),
-    });
+  const {
+    mentors,
+    meta,
+    page,
+    totalPages,
+    isLoading,
+    error,
+    handlePrev,
+    handleNext,
+    refetch,
+  } = useMentors<MentorMeta>({ endpoint });
 
-    const res = await fetch(`${API_URL}/mentors?${params.toString()}`);
-    const data = await res.json();
-
-    setMentors(data.data);
-    setTotal(data.meta);
-    setPage(data.meta.page);
-    setTotalPages(data.meta.totalPages);
-  };
-
-  useEffect(() => {
-    fetchMentors(page);
-  }, [page]);
-
-  const handlePrev = () => {
-    if (page > 1) setPage(page - 1);
-  };
-
-  const handleNext = () => {
-    if (page < totalPages) setPage(page + 1);
-  };
+  const limit = meta?.limit ?? 5;
 
   const formatNumber = (num: any) => {
     return num.toString().padStart(2, "0");
@@ -63,6 +38,9 @@ const Mentors = () => {
         >
           <p className="text-[12px] text-white">Add New Mentor +</p>
         </button>
+
+        {isLoading && <p>Loading...</p>}
+        {error && <p className="text-red-500">{error}</p>}
       </div>
       <div className="p-5">
         <div className="mb-2 flex gap-2">
@@ -73,7 +51,7 @@ const Mentors = () => {
               </div>
               <p className="text-[12px]">Total Mentors</p>
             </div>
-            <h1 className="font-semibold">{total?.total}</h1>
+            <h1 className="font-semibold">{meta?.total}</h1>
           </div>
           <div className="flex justify-between items-center flex-1 bg-white px-[12px] py-[12px] gap-3 rounded-[5px] border">
             <div className="flex items-center gap-3">
@@ -132,11 +110,33 @@ const Mentors = () => {
                 </tr>
               </thead>
 
+              {isLoading && mentors.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={4}
+                    className="px-6 py-6 text-center text-gray-500"
+                  >
+                    Loading...
+                  </td>
+                </tr>
+              )}
+
+              {!isLoading && !error && mentors.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={4}
+                    className="px-6 py-6 text-center text-gray-500"
+                  >
+                    No mentors yet
+                  </td>
+                </tr>
+              )}
+
               <tbody className="divide-y">
                 {mentors.map((user, index) => (
                   <tr key={user.id} className="hover:bg-gray-50">
                     <td className="px-6 py-3 font-medium text-gray-900">
-                      {index + 1}
+                      {(page - 1) * limit + index + 1}
                     </td>
                     <td className=" px-6 py-3 font-medium text-gray-900 flex items-center gap-2">
                       <img
@@ -188,8 +188,13 @@ const Mentors = () => {
           </div>
         </div>
       </div>
-      {modal && <AddMentor onClose={() => setModal(false)} />}
-      {modalUpdate && <UpdateMentor onClose={() => setUpdateModal(false)} />}
+      {modal && (
+        <AddMentor
+          endpoint={endpoint}
+          onClose={() => setModal(false)}
+          onAdded={refetch}
+        />
+      )}
     </>
   );
 };

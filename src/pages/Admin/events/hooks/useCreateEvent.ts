@@ -17,8 +17,18 @@ type LocationType = "offline" | "online";
 type PriceType = "free" | "paid";
 
 interface UseCreateEventOptions {
+  scope: "admin" | "organizer";
+  organizerId?: number;
   onClose: () => void;
+  onCreated?: () => void;
 }
+
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_SIZE = 2_000_000;
+
+const authHeaders = (): HeadersInit => ({
+  Authorization: `Bearer ${sessionStorage.getItem("accessToken")}`,
+});
 
 const toJakartaIso = (date: string, time: string) => {
   if (!date || !time) return null;
@@ -26,7 +36,12 @@ const toJakartaIso = (date: string, time: string) => {
   return Number.isNaN(value.getTime()) ? null : value.toISOString();
 };
 
-export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
+export const useCreateEvent = ({
+  scope,
+  organizerId,
+  onClose,
+  onCreated,
+}: UseCreateEventOptions) => {
   const [mentors, setMentors] = useState<MentorProps[]>([]);
   const [categories, setCategories] = useState<CategoryProps[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
@@ -45,13 +60,23 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
   const [image, setImage] = useState<File | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [capacity, setCapacity] = useState<number | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     let active = true;
+    setMentorId(null);
+
     const fetchOptions = async () => {
       try {
+        const mentorParams = new URLSearchParams({ limit: "50" });
+        if (scope === "admin" && organizerId) {
+          mentorParams.set("organizerId", String(organizerId));
+        }
+
         const [mentorsResponse, categoriesResponse] = await Promise.all([
-          fetch(`${API_URL}/mentors`),
+          fetch(`${API_URL}/mentors/${scope}?${mentorParams}`, {
+            headers: authHeaders(),
+          }),
           fetch(`${API_URL}/category`),
         ]);
         if (!mentorsResponse.ok || !categoriesResponse.ok) {
@@ -75,7 +100,7 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [scope, organizerId]);
 
   useEffect(() => {
     return () => {
@@ -99,6 +124,7 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
       .replace(/<[^>]*>/g, " ")
       .replace(/&nbsp;/g, " ")
       .trim();
+
     if (
       !eventName.trim() ||
       !date ||
@@ -106,7 +132,7 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
       !endDate ||
       !endTime ||
       !plainDescription ||
-      !image ||
+      // !image ||
       !categoryId ||
       !mentorId ||
       capacity === null ||
@@ -115,10 +141,12 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
       toast.warning("All fields are required!");
       return;
     }
+
     if (locationType === "offline" && !location.trim()) {
       toast.warning("Location is required for offline event!");
       return;
     }
+
     if (locationType === "online" && !meetingLink.trim()) {
       toast.warning("Meeting link is required for online event!");
       return;
@@ -126,16 +154,19 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
 
     const startAt = toJakartaIso(date, time);
     const endAt = toJakartaIso(endDate, endTime);
+
     if (!startAt || !endAt) {
       toast.error("Invalid event date or time");
       return;
     }
+
     if (new Date(endAt) <= new Date(startAt)) {
       toast.warning("End date and time must be after the start date and time");
       return;
     }
 
     const numericPrice = Number(price.replace(/\./g, ""));
+
     if (
       priceType === "paid" &&
       (!price || !Number.isFinite(numericPrice) || numericPrice <= 0)
@@ -145,6 +176,7 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
     }
 
     const formData = new FormData();
+
     formData.append("title", eventName.trim());
     formData.append(
       "description",
@@ -153,9 +185,10 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
         ALLOWED_ATTR: ["href", "target", "rel"],
       }),
     );
+
     formData.append("startAt", startAt);
     formData.append("endAt", endAt);
-    formData.append("image", image);
+    if (image) formData.append("image", image);
     formData.append("statusId", "1");
     formData.append("organizerId", "1");
     formData.append("categoryId", String(categoryId));
@@ -163,10 +196,13 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
     formData.append("capacity", String(capacity));
     formData.append("locationType", locationType);
     formData.append("priceType", priceType);
+
     if (locationType === "offline")
       formData.append("location", location.trim());
+
     if (locationType === "online")
       formData.append("meetingLink", meetingLink.trim());
+
     if (priceType === "paid") formData.append("price", String(numericPrice));
 
     const toastId = toast.loading("Creating event...");
@@ -175,35 +211,52 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
     //  return;
 
     try {
-      const response = await fetch(`${API_URL}/events`, {
+      const response = await fetch(`${API_URL}/events/${scope}`, {
         method: "POST",
+        headers: authHeaders(),
         body: formData,
       });
-      if (!response.ok) throw new Error("Failed to create event");
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.message ?? "Failed to create event");
+      }
+
       toast.update(toastId, {
         render: "Event created",
         type: "success",
         isLoading: false,
         autoClose: 1000,
       });
-      window.setTimeout(() => {
-        onClose();
-        window.location.reload();
-      }, 1200);
-    } catch (error) {
+      onClose();
+      onCreated?.();
+    } catch (error: any) {
       console.error(error);
       toast.update(toastId, {
-        render: "Failed to create event",
+        render:
+          error instanceof Error ? error.message : "Failed to create event",
         type: "error",
         isLoading: false,
         autoClose: 2000,
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast.warning("Image must be JPG, PNG, or WEBP");
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      toast.warning("Image max size is 2MB");
+      return;
+    }
+
     setPreview(URL.createObjectURL(file));
     setImage(file);
   };
@@ -255,5 +308,6 @@ export const useCreateEvent = ({ onClose }: UseCreateEventOptions) => {
     setCapacity,
     handleImageChange,
     handleSave,
+    isSubmitting,
   };
 };

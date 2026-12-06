@@ -109,3 +109,9 @@ body {
   background: #f9fafb;
   border-radius: 4px;
 }
+
+.banner-carousel .swiper {
+  --swiper-theme-color: #ffffff;
+  --swiper-pagination-bullet-inactive-color: #ffffff;
+  --swiper-pagination-bullet-inactive-opacity: 0.5;
+}

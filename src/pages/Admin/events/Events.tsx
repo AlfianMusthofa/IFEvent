@@ -6,24 +6,42 @@ import { CalendarCheck, Search } from "lucide-react";
 import Pagination from "../../../components/Pagination";
 import { useEvents, useStatusCount } from "./hooks/useEvents";
 
-interface CategoryProps {
-  id: number;
-  name: string;
-}
+type EventsProps = { scope: "admin" | "organizer" };
 
-const Events = () => {
+const Events = ({ scope }: EventsProps) => {
+  const endpoint = `/events/${scope}`;
+  //   const [showCreate, setShowCreate] = useState(false);
+
   const [openModel, setOpenModel] = useState(false);
-  const [categories, setCategories] = useState<CategoryProps[]>([]);
+  const [categories, setCategories] = useState<{ id: number; name: string }[]>(
+    [],
+  );
   const [selectedCategory, setSelectedCategory] = useState("");
   const [search, setSearch] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
 
-  const { events, currentPage, totalPages, setCurrentPage, totalEvents } =
-    useEvents({
-      status: selectedStatus,
-      category: selectedCategory,
-      search,
-    });
+  const {
+    events,
+    currentPage,
+    totalPages,
+    totalEvents,
+    loading,
+    error,
+    setCurrentPage,
+    refetch,
+  } = useEvents({
+    endpoint,
+    status: selectedStatus,
+    category: selectedCategory,
+    search,
+  });
+
+  const published = useStatusCount({ endpoint, status: "published" });
+
+  const refreshAll = () => {
+    refetch();
+    published.refetch();
+  };
 
   const fetchCategories = async () => {
     const response = await fetch(`${API_URL}/category`);
@@ -35,16 +53,8 @@ const Events = () => {
     fetchCategories();
   }, []);
 
-  const handlePrev = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
-  };
-
-  const handleNext = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
-
-  const { total: activeTotal } = useStatusCount("active");
-  const { total: draftTotal } = useStatusCount("draft");
+  const handlePrev = () => setCurrentPage((p) => Math.max(1, p - 1));
+  const handleNext = () => setCurrentPage((p) => Math.min(totalPages, p + 1));
 
   return (
     <>
@@ -76,7 +86,7 @@ const Events = () => {
               </div>
               <p className="text-[12px]">Active</p>
             </div>
-            <h1 className="font-semibold">{activeTotal}</h1>
+            <h1 className="font-semibold">{published.total}</h1>
           </div>
           <div className="flex justify-between items-center flex-1 bg-white px-[12px] py-[12px] gap-3 rounded-[5px] border">
             <div className="flex items-center gap-3">
@@ -85,7 +95,7 @@ const Events = () => {
               </div>
               <p className="text-[12px]">Draft</p>
             </div>
-            <h1 className="font-semibold">{draftTotal || 0}</h1>
+            <h1 className="font-semibold">{published.total || 0}</h1>
           </div>
         </div>
         <div className=" py-[12px] px-[12px] mb-2 rounded-[8px] bg-white border">
@@ -133,13 +143,24 @@ const Events = () => {
           </div>
         </div>
         <div className="flex flex-col gap-1">
+          {error && (
+            <tr>
+              <td colSpan={6} className="px-6 py-6 text-center text-red-500">
+                {error}
+              </td>
+            </tr>
+          )}
+
           {events.length === 0 ? (
             <p className="text-center text-gray-500 py-5">No events found</p>
           ) : (
             events.map((event) => (
               <EventCard
                 key={event.id}
-                image={event.image}
+                image={
+                  event.image ||
+                  "https://www.dummyimg.in/placeholder?width=1366&height=768&text=image.png"
+                }
                 category={event.Category.name}
                 title={event.title}
                 description={event.description}
@@ -163,7 +184,14 @@ const Events = () => {
           />
         </div>
       </div>
-      {openModel && <CreateEvent onClose={() => setOpenModel(false)} />}
+      {openModel && (
+        <CreateEvent
+          scope={scope}
+          organizerId={scope === "admin" ? 1 : undefined}
+          onClose={() => setOpenModel(false)}
+          onCreated={refreshAll}
+        />
+      )}
     </>
   );
 };

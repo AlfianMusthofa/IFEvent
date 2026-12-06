@@ -1,80 +1,29 @@
 import { CirclePlus, X } from "lucide-react";
-import { useState } from "react";
 import ReactQuill from "react-quill";
-import { toast } from "react-toastify";
-import { API_URL } from "../../../service/api";
-import DOMPurify from "dompurify";
+import { useAddMentor } from "./hooks/useAddMentor";
 
-const AddMentor = ({ onClose }: any) => {
-  const [preview, setPreview] = useState<string | null>(null);
-  const [image, setImage] = useState<File | null>(null);
-  const [name, setName] = useState("");
-  const [position, setPosition] = useState("");
-  const [bio, setBio] = useState("");
+type Props = {
+  endpoint: string;
+  onClose: () => void;
+  onAdded?: () => void;
+};
 
-  const handleSave = async () => {
-    if (!name || !position || !bio || !(image instanceof File)) {
-      toast.warning("All fields are required!");
-      return;
-    }
-
-    const sanitizeBio = DOMPurify.sanitize(bio, {
-      ALLOWED_TAGS: ["p", "br", "strong", "em", "u", "ul", "ol", "li", "a"],
-      ALLOWED_ATTR: ["href", "target", "rel"],
-    });
-
-    const formData = new FormData();
-    formData.append("name", name);
-    formData.append("position", position);
-    formData.append("bio", sanitizeBio);
-    formData.append("image", image);
-    const toastId = toast.loading("Loading...");
-
-    for (const [key, value] of formData.entries()) {
-      console.log(key, value);
-    }
-
-    try {
-      const res = await fetch(`${API_URL}/mentors`, {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        toast.update(toastId, {
-          render: "Failed to add mentor",
-          type: "error",
-          isLoading: false,
-          autoClose: 2000,
-        });
-      }
-      toast.update(toastId, {
-        render: "Mentor Added",
-        type: "success",
-        isLoading: false,
-        autoClose: 1000,
-      });
-      setTimeout(() => {
-        onClose();
-        window.location.reload();
-      }, 1200);
-    } catch (error) {
-      console.error(error);
-      toast.update(toastId, {
-        render: "Failed to add mentor",
-        type: "error",
-        isLoading: false,
-        autoClose: 2000,
-      });
-    }
-  };
-
-  const handleImageChange = (e: any) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const previewUrl = URL.createObjectURL(file);
-    setPreview(previewUrl);
-    setImage(file);
-  };
+const AddMentor = ({ endpoint, onClose, onAdded }: Props) => {
+  const {
+    setName,
+    setPosition,
+    setBio,
+    preview,
+    isSubmitting,
+    handleImageChange,
+    handleSave,
+  } = useAddMentor({
+    endpoint,
+    onSuccess: () => {
+      onClose();
+      onAdded?.();
+    },
+  });
 
   return (
     <>
@@ -147,6 +96,7 @@ const AddMentor = ({ onClose }: any) => {
             </div>
             <button
               onClick={handleSave}
+              disabled={isSubmitting}
               className="text-[14px] text-white mt-3 w-full bg-green-500 text-center py-2 rounded-[5px]"
             >
               Save

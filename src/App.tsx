@@ -15,7 +15,7 @@ import Users from "./pages/Admin/users/Users";
 import Events from "./pages/Admin/events/Events";
 import Categories from "./pages/Admin/categories/Categories";
 import Mentors from "./pages/Admin/mentors/Mentors";
-import CreateEvent from "./pages/Admin/events/CreateEvent";
+// import CreateEvent from "./pages/Admin/events/CreateEvent";
 import CheckInPage from "./pages/Admin/CheckinPage/CheckInPage";
 import Article from "./pages/Article/Article";
 import ArticleAdmin from "./pages/Admin/article/ArticleAdmin";
@@ -29,6 +29,8 @@ import OrganizerSignUp from "./pages/Auth/OrganizerSignUp";
 import EventDetailNew from "./pages/Main/EventDetail/EventDetailNew";
 import PaymentSuccess from "./pages/Payment/PaymentSuccess";
 import PaymentFailed from "./pages/Payment/PaymentFailed";
+import RoleRoute from "./components/RoleRoute";
+import OrganizerLayout from "./layouts/OrganizerLayout";
 
 const App = () => {
   return (
@@ -62,14 +64,27 @@ const App = () => {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="users" element={<Users />} />
-            <Route path="events" element={<Events />} />
+            <Route path="events" element={<Events scope="admin" />} />
             <Route path="categories" element={<Categories />} />
-            <Route path="mentors" element={<Mentors />} />
+            <Route
+              path="mentors"
+              element={<Mentors endpoint="/mentors/admin" />}
+            />
             <Route path="article" element={<ArticleAdmin />} />
             <Route path="comments" element={<CommentsDash />} />
-            <Route path="event-form" element={<CreateEvent />} />
+            {/* <Route path="event-form" element={<CreateEvent />} /> */}
           </Route>
         </Route>
+
+        <Route element={<RoleRoute role="organizer" />}>
+          <Route path="/organizer" element={<OrganizerLayout />}></Route>
+          <Route
+            path="mentors"
+            element={<Mentors endpoint="/mentors/organizer" />}
+          />
+          <Route path="events" element={<Events scope="organizer" />} />
+        </Route>
+
         <Route path="/verify-otp" element={<VerifyOtp />} />
       </Routes>
     </BrowserRouter>

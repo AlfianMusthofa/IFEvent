@@ -11,7 +11,19 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { useCreateEvent } from "./hooks/useCreateEvent";
 
-const CreateEvent = ({ onClose }: { onClose: () => void }) => {
+type CreateEventProps = {
+  scope: "admin" | "organizer";
+  organizerId?: number;
+  onClose: () => void;
+  onCreated?: () => void;
+};
+
+const CreateEvent = ({
+  scope,
+  organizerId,
+  onClose,
+  onCreated,
+}: CreateEventProps) => {
   const {
     mentors,
     categories,
@@ -46,7 +58,8 @@ const CreateEvent = ({ onClose }: { onClose: () => void }) => {
     setCapacity,
     handleImageChange,
     handleSave,
-  } = useCreateEvent({ onClose });
+    isSubmitting,
+  } = useCreateEvent({ scope, organizerId, onClose, onCreated });
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm sm:p-5">
@@ -431,12 +444,14 @@ const CreateEvent = ({ onClose }: { onClose: () => void }) => {
             <div className="sticky bottom-0 -mx-4 mt-6 flex flex-col-reverse gap-3 border-t border-black/10 bg-[#fafaf8]/95 px-4 py-4 backdrop-blur sm:-mx-7 sm:flex-row sm:justify-end sm:px-7">
               <button
                 onClick={handleSave}
+                disabled={isSubmitting}
                 className="w-full rounded-xl bg-yellow-primer px-5 py-3 text-sm font-semibold text-black transition hover:bg-yellow-secondary sm:w-auto"
               >
-                Publish Event
+                {isSubmitting ? "Saving" : "Save"}
               </button>
               <button
                 onClick={handleSave}
+                disabled={isSubmitting}
                 className="w-full rounded-xl border border-black/15 bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-black hover:text-white sm:w-auto"
               >
                 Save to drafts
