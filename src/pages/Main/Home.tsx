@@ -8,6 +8,8 @@ import LiveChatButton from "./components/live-chat/LiveChatButton";
 import { useState } from "react";
 import LiveChatDrawer from "./components/live-chat/LiveChatDrawer";
 import BannerAd from "./components/BannerAd";
+import TestimoniSection from "./components/TestimoniSection";
+import BannerPromotion from "./components/BannerPromotion";
 
 const Home = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -18,6 +20,8 @@ const Home = () => {
       <Stats />
       <Content />
       <Sponsors />
+      <BannerPromotion />
+      <TestimoniSection />
       <BannerAd />
       <Footer />
       <LiveChatDrawer open={isChatOpen} onClose={() => setIsChatOpen(false)} />

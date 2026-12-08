@@ -35,7 +35,10 @@ const Content = () => {
           {events.map((event) => (
             <Card
               key={event.id}
-              image={event.image}
+              image={
+                event.image ||
+                "https://www.dummyimg.in/placeholder?width=1366&height=768&text=image.png"
+              }
               title={event.title}
               description={event.description}
               slug={event.slug}

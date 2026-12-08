@@ -1,5 +1,6 @@
 import Avatar from "../../assets/icons/userAvatar.png";
 import { API_URL } from "../../service/api";
+import { staffAuth } from "../../service/auth";
 
 const Navbar = ({ path }: any) => {
   const logout = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -21,9 +22,8 @@ const Navbar = ({ path }: any) => {
       console.error("Logout error:", error);
     }
 
+    staffAuth.clearTokens();
     sessionStorage.removeItem("user");
-    sessionStorage.removeItem("accessToken");
-    sessionStorage.removeItem("refreshToken");
 
     window.location.href = "/";
   };

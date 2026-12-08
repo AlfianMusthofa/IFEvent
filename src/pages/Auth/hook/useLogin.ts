@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Bounce, toast } from "react-toastify";
 import { useState } from "react";
 import { apiFetch } from "../../../service/apiFetch";
+import { staffAuth, userAuth } from "../../../service/auth";
 
 interface LoginForm {
   email: string;
@@ -29,29 +30,41 @@ export const useLogin = (form: LoginForm) => {
         body: JSON.stringify(form),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        throw new Error(data.message || "Login Failed");
+        const message =
+          response.status === 401
+            ? "Invalid email or password!"
+            : (data?.message ?? "Login failed");
+        toast.warning(message, {
+          position: "top-right",
+          autoClose: 5000,
+          theme: "light",
+          transition: Bounce,
+        });
+        return;
       }
 
-      const user = JSON.stringify({
-        id: data.user.id,
-        name: data.user.name,
-        email: data.user.email,
-        image: data.user.image,
-        role: data.user.role,
-      });
+      const { user, accessToken, refreshToken, hasOrganizerProfile } = data;
 
-      if (data.user.role === "admin") {
-        sessionStorage.setItem("user", user);
-        sessionStorage.setItem("accessToken", data.accessToken);
-        sessionStorage.setItem("refreshToken", data.refreshToken);
-      } else {
-        localStorage.setItem("user", user);
-        localStorage.setItem("accessToken", data.accessToken);
-        localStorage.setItem("refreshToken", data.refreshToken);
-      }
+      const isStaff = user.role === "admin" || user.role === "organizer";
+      const auth = isStaff ? staffAuth : userAuth;
+      const storage = isStaff ? sessionStorage : localStorage;
+
+      auth.saveTokens(accessToken, refreshToken);
+
+      storage.setItem(
+        "user",
+        JSON.stringify({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+          role: user.role,
+          organizerId: user.organizerProfile?.id ?? null,
+        }),
+      );
 
       toast.success("Login success", {
         position: "top-right",
@@ -59,21 +72,18 @@ export const useLogin = (form: LoginForm) => {
         transition: Bounce,
       });
 
-      if (data.user.role === "admin") {
+      if (user.role === "admin") {
         navigate("/admin");
+      } else if (user.role === "organizer") {
+        navigate(hasOrganizerProfile ? "/organizer" : "/organizer/setup");
       } else {
         navigate("/");
       }
     } catch (error) {
       console.error("Network failed:", error);
-      toast.warning("Invalid email or password!", {
+      toast.error("Cannot reach the server. Please try again.", {
         position: "top-right",
         autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
         theme: "light",
         transition: Bounce,
       });

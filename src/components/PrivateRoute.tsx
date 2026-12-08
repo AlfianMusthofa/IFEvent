@@ -1,63 +1,46 @@
 import { useEffect, useState } from "react";
-import { API_URL } from "../service/api";
 import { Navigate, Outlet } from "react-router-dom";
-import { refreshToken } from "../service/auth";
+import { API_URL } from "../service/api";
+import { userAuth } from "../service/auth";
 
-const ProtectedRoute = () => {
+const PrivateRoute = () => {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const accessToken = localStorage.getItem("accessToken");
+    let active = true;
 
-      if (!accessToken) {
-        setLoading(false);
+    const checkAuth = async () => {
+      if (!userAuth.getAccessToken() && !userAuth.getRefreshToken()) {
+        if (active) setLoading(false);
         return;
       }
 
       try {
-        // 1️⃣ coba /me pakai access token
-        let response = await fetch(`${API_URL}/auth/me`, {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        });
-
-        // 2️⃣ kalau access token expired → refresh
-        if (response.status === 401 || response.status === 403) {
-          const newAccessToken = await refreshToken();
-
-          if (!newAccessToken) {
-            throw new Error("Refresh token invalid");
-          }
-
-          // 3️⃣ retry /me dengan token baru
-          response = await fetch(`${API_URL}/auth/me`, {
-            headers: {
-              Authorization: `Bearer ${newAccessToken}`,
-            },
-          });
-        }
+        const response = await userAuth.fetchWithAuth(`${API_URL}/auth/me`);
 
         if (response.ok) {
-          setAuthorized(true);
-        } else {
-          throw new Error("Unauthorized");
+          if (active) setAuthorized(true);
+          return;
+        }
+
+        // sesi benar-benar tidak valid: bersihkan
+        if (response.status === 401 || response.status === 403) {
+          userAuth.clearTokens();
+          localStorage.removeItem("user");
         }
       } catch (error) {
-        console.log("Auth failed:", error);
-
-        // ❌ logout hanya di SINI
-        localStorage.removeItem("user");
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
+        // jaringan/server bermasalah: jangan hapus token, user tidak perlu login ulang
+        console.log("Auth check failed:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    checkAuth();
+    void checkAuth();
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (loading) {
@@ -67,4 +50,4 @@ const ProtectedRoute = () => {
   return authorized ? <Outlet /> : <Navigate to="/login" replace />;
 };
 
-export default ProtectedRoute;
+export default PrivateRoute;

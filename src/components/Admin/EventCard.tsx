@@ -16,6 +16,8 @@ interface EventCardProps {
   capacity: number;
   locationType: string;
   status: string;
+  scope: "admin" | "organizer";
+  onChanged?: () => void;
 }
 
 const EventCard = ({
@@ -29,6 +31,8 @@ const EventCard = ({
   capacity,
   locationType,
   status,
+  scope,
+  onChanged,
 }: EventCardProps) => {
   const [openModalUpdate, setOpenModalUpdate] = useState(false);
 
@@ -108,7 +112,12 @@ const EventCard = ({
         </div>
       </div>
       {openModalUpdate && (
-        <UpdateEvent onClose={() => setOpenModalUpdate(false)} id={id} />
+        <UpdateEvent
+          eventId={id}
+          scope={scope}
+          onClose={() => setOpenModalUpdate(false)}
+          onUpdated={onChanged}
+        />
       )}
     </>
   );

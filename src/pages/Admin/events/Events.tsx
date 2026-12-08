@@ -10,7 +10,6 @@ type EventsProps = { scope: "admin" | "organizer" };
 
 const Events = ({ scope }: EventsProps) => {
   const endpoint = `/events/${scope}`;
-  //   const [showCreate, setShowCreate] = useState(false);
 
   const [openModel, setOpenModel] = useState(false);
   const [categories, setCategories] = useState<{ id: number; name: string }[]>(
@@ -25,7 +24,6 @@ const Events = ({ scope }: EventsProps) => {
     currentPage,
     totalPages,
     totalEvents,
-    loading,
     error,
     setCurrentPage,
     refetch,
@@ -55,6 +53,8 @@ const Events = ({ scope }: EventsProps) => {
 
   const handlePrev = () => setCurrentPage((p) => Math.max(1, p - 1));
   const handleNext = () => setCurrentPage((p) => Math.min(totalPages, p + 1));
+
+  const currentUser = JSON.parse(sessionStorage.getItem("user") ?? "null");
 
   return (
     <>
@@ -161,7 +161,7 @@ const Events = ({ scope }: EventsProps) => {
                   event.image ||
                   "https://www.dummyimg.in/placeholder?width=1366&height=768&text=image.png"
                 }
-                category={event.Category.name}
+                category={event.Category?.name || "-"}
                 title={event.title}
                 description={event.description}
                 location={event.location}
@@ -170,7 +170,9 @@ const Events = ({ scope }: EventsProps) => {
                 capacity={event.capacity}
                 locationType={event.locationType}
                 id={event.id}
-                status={event.status.name}
+                status={event.status?.name || "-"}
+                scope={scope}
+                onChanged={refreshAll}
               />
             ))
           )}
@@ -187,7 +189,11 @@ const Events = ({ scope }: EventsProps) => {
       {openModel && (
         <CreateEvent
           scope={scope}
-          organizerId={scope === "admin" ? 1 : undefined}
+          organizerId={
+            scope === "admin"
+              ? (currentUser?.organizerId ?? undefined)
+              : undefined
+          }
           onClose={() => setOpenModel(false)}
           onCreated={refreshAll}
         />

@@ -12,7 +12,6 @@ export type Banner = {
   src: string;
   alt: string;
   href?: string;
-  /** Opsional: gambar khusus mobile (misalnya rasio 16:9) */
   mobileSrc?: string;
 };
 

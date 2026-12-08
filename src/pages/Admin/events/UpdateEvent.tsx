@@ -7,262 +7,63 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { API_URL } from "../../../service/api";
-import { formatForInput } from "../../../utils/date";
 import ReactQuill from "react-quill";
-import { toast } from "react-toastify";
+import { useUpdateEvent } from "./hooks/useUpdateEvent";
 
-interface MentorProps {
-  id: number;
-  name: string;
-}
+type EditEventProps = {
+  eventId: number;
+  scope: "admin" | "organizer";
+  onClose: () => void;
+  onUpdated?: () => void;
+};
 
-interface CategoryProps {
-  id: number;
-  name: string;
-}
-
-interface StatusProps {
-  id: number;
-  name: string;
-}
-
-const UpdateEvent = ({ onClose, id }: any) => {
-  const [mentors, setMentors] = useState<MentorProps[]>([]);
-  const [eventName, setEventName] = useState("");
-
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
-
-  const [endDate, setEndDate] = useState("");
-  const [endTime, setEndTime] = useState("");
-
-  const [location, setLocation] = useState("");
-  const [meetingLink, setMeetingLink] = useState("");
-  const [locationType, setLocationType] = useState<"offline" | "online">(
-    "offline",
-  );
-  const [priceType, setPriceType] = useState<"free" | "paid">("free");
-  const [price, setPrice] = useState("");
-  const [mentorId, setMentorId] = useState<number | null>(null);
-  const [desc, setDesc] = useState("");
-  const [categories, setCategories] = useState<CategoryProps[]>([]);
-  const [categoryId, setCategoryId] = useState<number | null>(null);
-  const [capacity, setCapacity] = useState<number | null>(null);
-
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [existingImage, setExistingImage] = useState<string | null>(null);
-
-  const [exisDateTime, setExisDateTime] = useState("");
-  const [existEndDateTime, setExisEndDateTime] = useState("");
-
-  const [statuses, setStatuses] = useState<StatusProps[]>([]);
-  const [statusId, setStatusId] = useState<number | null>(null);
-
-  const [existCertificate, setExisCertificate] = useState<string | null>(null);
-  const [certificateFile, setCertificateFile] = useState<File | null>(null);
-  const [previewCertificate, setPreviewCertificate] = useState<string | null>(
-    null,
-  );
-
-  const handleChangeType = (type: "offline" | "online") => {
-    setLocationType(type);
-    setLocation("");
-    setMeetingLink("");
-  };
-
-  const handleChangeTypePaid = (type: "free" | "paid") => {
-    setPriceType(type);
-    setPrice("");
-  };
-
-  const fetchMentors = async () => {
-    const res = await fetch(`${API_URL}/mentors`);
-    const data = await res.json();
-    setMentors(data.data);
-  };
-
-  const fetchCategory = async () => {
-    const response = await fetch(`${API_URL}/category`);
-    const data = await response.json();
-    setCategories(data.data);
-  };
-
-  const fetchStatus = async () => {
-    const response = await fetch(`${API_URL}/status`);
-    const data = await response.json();
-    setStatuses(data);
-  };
-
-  const fetchEvent = async () => {
-    const response = await fetch(`${API_URL}/events/${id}`);
-    const data = await response.json();
-    console.log(data);
-
-    setEventName(data.title);
-    setLocationType(data.locationType);
-    setLocation(data.location);
-    setMeetingLink(data.meetingLink);
-    setCategoryId(data.categoryId);
-    setMentorId(data.mentorId);
-    setDesc(data.description);
-    setCapacity(data.capacity);
-    setPriceType(data.priceType);
-    setPrice(data.price);
-    setPreview(data.image);
-    setExistingImage(data.image);
-    setImageFile(null);
-    setExisDateTime(data.startAt);
-    setExisEndDateTime(data.endAt);
-    setStatusId(data.statusId);
-    setPreviewCertificate(data.Certificates?.[0]?.templatePath ?? null);
-    setExisCertificate(data.Certificates?.[0]?.templatePath ?? null);
-    setCertificateFile(null);
-
-    const { date, time } = formatForInput(data.startAt);
-    setDate(date);
-    setTime(time);
-
-    const { date: endDate, time: endTime } = formatForInput(data.endAt);
-    setEndDate(endDate);
-    setEndTime(endTime);
-  };
-
-  useEffect(() => {
-    fetchEvent();
-    fetchMentors();
-    fetchCategory();
-    fetchStatus();
-  }, []);
-
-  const handleImageChange = (e: any) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const previewUrl = URL.createObjectURL(file);
-    setPreview(previewUrl);
-    setImageFile(file);
-  };
-
-  const handleCertficicateChange = (e: any) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const previewUrlCertif = URL.createObjectURL(file);
-    setPreviewCertificate(previewUrlCertif);
-    setCertificateFile(file);
-  };
-
-  const buildStartAt = () => {
-    if (!date || !time) {
-      return exisDateTime;
-    }
-    const newIso = new Date(`${date}T${time}`).toISOString();
-    if (newIso === exisDateTime) {
-      return exisDateTime;
-    }
-    return newIso;
-  };
-
-  const buildEndAt = () => {
-    if (!endDate || !endTime) {
-      return existEndDateTime;
-    }
-    const newIso = new Date(`${endDate}T${endTime}`).toISOString();
-    if (newIso === existEndDateTime) {
-      return existEndDateTime;
-    }
-    return newIso;
-  };
-
-  const handleSave = async () => {
-    const formData = new FormData();
-    const formDataCertif = new FormData();
-
-    if (imageFile) {
-      formData.append("image", imageFile);
-    } else if (existingImage) {
-      formData.append("image", existingImage);
-    }
-
-    const startAt = buildStartAt();
-    const endAt = buildEndAt();
-
-    if (startAt && startAt !== exisDateTime) {
-      formData.append("startAt", startAt);
-    } else {
-      formData.append("startAt", exisDateTime);
-    }
-
-    if (endAt && endAt !== existEndDateTime) {
-      formData.append("endAt", endAt);
-    } else {
-      formData.append("endAt", existEndDateTime);
-    }
-
-    formData.append("title", eventName);
-    formData.append("description", desc);
-    formData.append("price", price);
-    formData.append("locationType", locationType);
-    formData.append("priceType", priceType);
-    formData.append("meetingLink", meetingLink);
-    formData.append("location", location);
-    formData.append("capacity", String(capacity ?? ""));
-    formData.append("mentorId", String(mentorId ?? ""));
-    formData.append("categoryId", String(categoryId ?? ""));
-    formData.append("statusId", String(statusId ?? ""));
-
-    const toastId = toast.loading("Updating event...");
-
-    for (const [key, value] of formData.entries()) {
-      console.log(key, value);
-    }
-
-    try {
-      const res = await fetch(`${API_URL}/events/id/${id}`, {
-        method: "PATCH",
-        body: formData,
-      });
-
-      if (certificateFile) {
-        formDataCertif.append("template", certificateFile);
-        const resCertificate = await fetch(
-          `${API_URL}/certificate/${id}/update`,
-          {
-            method: "PUT",
-            body: formDataCertif,
-          },
-        );
-        if (!resCertificate.ok) {
-          throw new Error("Failed to update certificate");
-        }
-      }
-
-      if (!res.ok) {
-        throw new Error("Failed to update event");
-      }
-
-      toast.update(toastId, {
-        render: "Event Updated",
-        type: "success",
-        isLoading: false,
-        autoClose: 1000,
-      });
-
-      setTimeout(() => {
-        onClose();
-        window.location.reload();
-      }, 1200);
-    } catch (error) {
-      console.error(error);
-      toast.update(toastId, {
-        render: "Failed to update event",
-        type: "error",
-        isLoading: false,
-        autoClose: 2000,
-      });
-    }
-  };
+const UpdateEvent = ({
+  eventId,
+  scope,
+  onClose,
+  onUpdated,
+}: EditEventProps) => {
+  const {
+    mentors,
+    categories,
+    statuses,
+    eventName,
+    setEventName,
+    handleSave,
+    isSubmitting,
+    capacity,
+    date,
+    categoryId,
+    desc,
+    endDate,
+    endTime,
+    handleCertificateChange,
+    location,
+    locationType,
+    meetingLink,
+    mentorId,
+    preview,
+    previewCertificate,
+    price,
+    priceType,
+    setCapacity,
+    setCategoryId,
+    setDate,
+    setDesc,
+    setEndDate,
+    setEndTime,
+    setLocation,
+    setMeetingLink,
+    setMentorId,
+    setStatusId,
+    setTime,
+    statusId,
+    time,
+    handleChangePrice,
+    handleChangeType,
+    handleChangeTypePaid,
+    handleImageChange,
+  } = useUpdateEvent({ eventId, scope, onClose, onUpdated });
 
   return (
     <>
@@ -428,7 +229,7 @@ const UpdateEvent = ({ onClose, id }: any) => {
                       name="locationType"
                       value="offline"
                       checked={locationType === "offline"}
-                      onChange={() => setLocationType("offline")}
+                      onChange={() => handleChangeType("offline")}
                       className="hidden"
                     />
 
@@ -455,7 +256,7 @@ const UpdateEvent = ({ onClose, id }: any) => {
                       name="locationType"
                       value="online"
                       checked={locationType === "online"}
-                      onChange={() => setLocationType("online")}
+                      onChange={() => handleChangeType("online")}
                       className="hidden"
                     />
 
@@ -561,7 +362,7 @@ const UpdateEvent = ({ onClose, id }: any) => {
                     name="priceType"
                     value="paid"
                     checked={priceType === "paid"}
-                    onChange={() => setPriceType("paid")}
+                    onChange={() => handleChangeTypePaid("paid")}
                     className="hidden"
                   />
 
@@ -574,10 +375,11 @@ const UpdateEvent = ({ onClose, id }: any) => {
               {priceType === "paid" && (
                 <input
                   type="number"
+                  inputMode="numeric"
                   className="text-[14px] border border-gray-200 w-full p-2 mt-2 rounded-[6px]"
                   placeholder="Enter price"
                   value={price}
-                  onChange={(e) => setPrice(e.target.value)}
+                  onChange={handleChangePrice}
                 />
               )}
             </div>
@@ -633,7 +435,7 @@ const UpdateEvent = ({ onClose, id }: any) => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={handleCertficicateChange}
+                  onChange={handleCertificateChange}
                 />
 
                 {previewCertificate ? (
@@ -654,9 +456,10 @@ const UpdateEvent = ({ onClose, id }: any) => {
             <div className="">
               <button
                 onClick={handleSave}
+                disabled={isSubmitting}
                 className="text-[14px] text-white mt-3 w-full bg-green-500 text-center py-2 rounded-[5px]"
               >
-                Save
+                {isSubmitting ? "Saving..." : "Save"}
               </button>
             </div>
           </div>

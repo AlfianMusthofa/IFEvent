@@ -1,12 +1,10 @@
 import { API_URL } from "./api";
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL?.trim() || API_URL).replace(/\/+$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_URL?.trim() || API_URL).replace(
+  /\/+$/,
+  "",
+);
 
-/**
- * Fetch from the configured API base URL.
- * The ngrok browser-warning bypass header is only sent to ngrok hosts.
- * When using ngrok, the backend CORS configuration must allow this header.
- */
 export async function apiFetch(
   path: string | URL,
   init: RequestInit = {},
@@ -21,7 +19,8 @@ export async function apiFetch(
   } else {
     const normalizedPath = path.replace(/^\/+/, "");
     const apiPath = baseUrl.pathname.replace(/\/$/, "");
-    const alreadyIncludesBasePath = apiPath && `/${normalizedPath}`.startsWith(`${apiPath}/`);
+    const alreadyIncludesBasePath =
+      apiPath && `/${normalizedPath}`.startsWith(`${apiPath}/`);
 
     requestUrl = alreadyIncludesBasePath
       ? new URL(`/${normalizedPath}`, window.location.origin)

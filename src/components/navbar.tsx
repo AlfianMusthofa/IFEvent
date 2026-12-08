@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import Logo from "../assets/icons/logo.png";
 import Avatar from "../assets/icons/userAvatar.png";
 import { API_URL } from "../service/api";
+import { userAuth } from "../service/auth";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -31,9 +32,8 @@ const Navbar = () => {
       console.error("Logout error:", error);
     }
 
+    userAuth.clearTokens();
     localStorage.removeItem("user");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("accessToken");
 
     window.location.href = "/";
   };
